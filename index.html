@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>محاكي الخوارزميات - Eng Sadeg Ashour</title>
+    <style>
+      :root {
+        --primary: #3498db;
+        --pivot: #e74c3c;
+        --compare: #f1c40f;
+        --sorted: #2ecc71;
+        --target: #9b59b6;
+        --bg: #f4f7f6;
+        --dark: #2c3e50;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        margin: 0;
+      }
+
+      .main-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 95%;
+        max-width: 1050px;
+        position: relative;
+      }
+
+      .header-title {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .header-title h2 {
+        margin: 0;
+        color: var(--dark);
+      }
+      .header-title p {
+        margin: 5px 0;
+        color: #7f8c8d;
+        font-size: 14px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #eee;
+        align-items: center;
+      }
+
+      button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.2s;
+        font-size: 13px;
+      }
+      .btn-gen {
+        background: #7f8c8d;
+        color: white;
+      }
+      .btn-start {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-nav {
+        background: var(--dark);
+        color: white;
+      }
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .partition-info {
+        background: #e8f4fd;
+        padding: 8px 15px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-bottom: 15px;
+        font-weight: bold;
+        color: var(--primary);
+        border: 1px solid var(--primary);
+      }
+
+      .visualizer-container {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        height: 280px;
+        gap: 12px;
+        margin-bottom: 60px;
+        padding: 20px;
+        border-bottom: 3px solid #333;
+      }
+      .bar-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        position: relative;
+        transition: all 0.4s;
+      }
+      .bar {
+        width: 100%;
+        background: var(--primary);
+        border-radius: 4px 4px 0 0;
+        display: flex;
+        justify-content: center;
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+        padding-top: 5px;
+        transition: all 0.3s;
+        height: 0;
+      }
+      .index-tag {
+        margin-top: 8px;
+        font-size: 12px;
+        font-weight: bold;
+        color: #7f8c8d;
+      }
+
+      .ptr {
+        position: absolute;
+        bottom: -45px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .ptr-i {
+        background: #9b59b6;
+        right: 0;
+      }
+      .ptr-j {
+        background: #e67e22;
+        left: 0;
+      }
+
+      .dimmed {
+        opacity: 0.15;
+      }
+      .target-mark {
+        border: 2px dashed var(--target);
+        border-radius: 5px;
+      }
+
+      .desc-box {
+        background: var(--dark);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: right;
+        min-height: 110px;
+        line-height: 1.6;
+      }
+
+      .footer-credit {
+        margin-top: 25px;
+        text-align: center;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+        color: #95a5a6;
+        font-size: 14px;
+      }
+      .footer-credit b {
+        color: var(--dark);
+      }
+
+      .legend {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        display: inline-block;
+        border-radius: 2px;
+        margin-left: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-card">
+      <div class="header-title">
+        <h2>محاكي الخوارزميات التفاعلي</h2>
+        <p>Quick Sort & Quick Select Visualizer</p>
+      </div>
+
+      <div class="controls">
+        <button class="btn-gen" onclick="init(false)">مصفوفة عشوائية</button>
+        <button class="btn-gen" style="background: #8e44ad" onclick="init(true)">أسوأ حالة</button>
+
+        <label>الخوارزمية:</label>
+        <select id="algoType" onchange="toggleSelectUI()" style="padding: 8px; border-radius: 5px">
+          <option value="sort">Quick Sort (ترتيب)</option>
+          <option value="select">Quick Select (إيجاد عنصر)</option>
+        </select>
+
+        <div id="kInputArea" style="display: none">
+          <label>رتبة K:</label>
+          <input
+            type="number"
+            id="targetK"
+            value="3"
+            min="1"
+            max="8"
+            style="width: 40px; padding: 5px"
+          />
+        </div>
+
+        <select id="pivotMode" style="padding: 8px; border-radius: 5px">
+          <option value="fixed">محور ثابت</option>
+          <option value="rand">محور عشوائي</option>
+        </select>
+
+        <button class="btn-start" id="startBtn" onclick="startExplanation()">ابدأ الشرح</button>
+      </div>
+
+      <div style="text-align: center">
+        <div class="partition-info" id="statusMsg">جاهز للبدء</div>
+      </div>
+
+      <div class="visualizer-container" id="visualizer"></div>
+
+      <div class="controls" id="navPanel" style="display: none; border: none">
+        <button class="btn-nav" id="prevBtn" onclick="step(-1)">السابق</button>
+        <button class="btn-nav" id="nextBtn" onclick="step(1)">التالي</button>
+      </div>
+
+      <div class="desc-box">
+        <div style="color: #3498db; font-weight: bold; margin-bottom: 5px" id="stepCount"></div>
+        <div id="descText">
+          مرحباً بك! اختر الإعدادات المناسبة واضغط على زر "ابدأ الشرح" للمتابعة خطوة بخطوة.
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><span class="dot" style="background: var(--pivot)"></span>المحور</span>
+        <span><span class="dot" style="background: var(--compare)"></span>مقارنة</span>
+        <span><span class="dot" style="background: var(--sorted)"></span>مكتمل</span>
+        <span><span class="dot" style="background: #9b59b6"></span>المؤشر i</span>
+        <span><span class="dot" style="background: #e67e22"></span>المؤشر j</span>
+      </div>
+
+      <div class="footer-credit">
+        تم تطوير هذا الموقع التعليمي بواسطة <b>Eng Sadeg Ashour</b> &copy; 2026
+      </div>
+    </div>
+
+    <script>
+      let data = [];
+      let steps = [];
+      let cur = 0;
+
+      function toggleSelectUI() {
+        const type = document.getElementById('algoType').value;
+        document.getElementById('kInputArea').style.display = type === 'select' ? 'block' : 'none';
+      }
+
+      function init(worst) {
+        data = worst
+          ? [10, 20, 30, 40, 50, 60, 70, 80]
+          : Array.from({ length: 8 }, () => Math.floor(Math.random() * 70) + 20);
+        steps = [];
+        cur = 0;
+        document.getElementById('navPanel').style.display = 'none';
+        document.getElementById('startBtn').disabled = false;
+        document.getElementById('statusMsg').innerText = 'تم تجهيز المصفوفة';
+        draw(data, {}, {}, { low: 0, high: 7 });
+      }
+
+      function draw(arr, highlights, ptrs, range) {
+        const vis = document.getElementById('visualizer');
+        vis.innerHTML = '';
+        const type = document.getElementById('algoType').value;
+        const kVal = parseInt(document.getElementById('targetK').value) - 1;
+
+        arr.forEach((v, i) => {
+          const box = document.createElement('div');
+          box.className = 'bar-box';
+          if (i < range.low || i > range.high) box.classList.add('dimmed');
+
+          const bar = document.createElement('div');
+          bar.className = 'bar';
+          bar.style.height = `${v * 3}px`;
+          bar.innerText = v;
+
+          if (type === 'select' && i === kVal) box.classList.add('target-mark');
+          if (i === highlights.pivot) bar.style.background = 'var(--pivot)';
+          else if (i === highlights.comp) bar.style.background = 'var(--compare)';
+          else if (highlights.done && highlights.done.includes(i))
+            bar.style.background = 'var(--sorted)';
+          else if (highlights.found === i) bar.style.background = 'var(--target)';
+
+          if (i === ptrs.i) {
+            const pi = document.createElement('div');
+            pi.className = 'ptr ptr-i';
+            pi.innerText = 'i';
+            box.appendChild(pi);
+          }
+          if (i === ptrs.j) {
+            const pj = document.createElement('div');
+            pj.className = 'ptr ptr-j';
+            pj.innerText = 'j';
+            box.appendChild(pj);
+          }
+
+          const tag = document.createElement('div');
+          tag.className = 'index-tag';
+          tag.innerText = `[${i}]`;
+          box.appendChild(bar);
+          box.appendChild(tag);
+          vis.appendChild(box);
+        });
+      }
+
+      function log(arr, highlights, ptrs, range, msg) {
+        steps.push({
+          arr: [...arr],
+          highlights: { ...highlights },
+          ptrs: { ...ptrs },
+          range: { ...range },
+          msg,
+        });
+      }
+
+      function partition(arr, low, high, mode, done, range) {
+        let pIdx = high;
+        if (mode === 'rand') {
+          pIdx = Math.floor(Math.random() * (high - low + 1)) + low;
+          log(
+            arr,
+            { pivot: pIdx, done },
+            {},
+            range,
+            `عشوائي: تم اختيار الفهرس [${pIdx}] كمحور تبادلي.`
+          );
+          [arr[pIdx], arr[high]] = [arr[high], arr[pIdx]];
+        }
+        let pivot = arr[high];
+        let i = low - 1;
+        log(
+          arr,
+          { pivot: high, done },
+          { i: low - 1 },
+          range,
+          `بدء التقسيم. المحور هو ${pivot}. المؤشر i سيبدأ من الفهرس ${i}.`
+        );
+
+        for (let j = low; j < high; j++) {
+          log(
+            arr,
+            { pivot: high, comp: j, done },
+            { i, j },
+            range,
+            `المؤشر j عند [${j}]. هل ${arr[j]} < ${pivot}؟`
+          );
+          if (arr[j] < pivot) {
+            i++;
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+            log(
+              arr,
+              { pivot: high, done },
+              { i, j },
+              range,
+              `نعم، نزيح i إلى [${i}] ونقوم بالتبديل.`
+            );
+          }
+        }
+        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+        return i + 1;
+      }
+
+      function runQS(arr, low, high, mode, done) {
+        if (low <= high) {
+          if (low === high) {
+            done.push(low);
+            log(
+              arr,
+              { done: [...done] },
+              {},
+              { low, high },
+              `الجزء يحتوي على عنصر واحد في [${low}]، إذاً هو مرتب.`
+            );
+            return;
+          }
+          let p = partition(arr, low, high, mode, [...done], { low, high });
+          done.push(p);
+          log(
+            arr,
+            { done: [...done] },
+            { i: p },
+            { low, high },
+            `استقر المحور في مكانه النهائي [${p}]. يتم الآن تقسيم المصفوفة حوله.`
+          );
+          runQS(arr, low, p - 1, mode, done);
+          runQS(arr, p + 1, high, mode, done);
+        }
+      }
+
+      function runQSelect(arr, low, high, k, mode) {
+        if (low <= high) {
+          let p = partition(arr, low, high, mode, [], { low, high });
+          if (p === k) {
+            log(
+              arr,
+              { found: p },
+              { i: p },
+              { low, high },
+              `<b>وجدناه!</b> المحور استقر في الفهرس [${p}] وهو الترتيب المطلوب K=${k + 1}. العنصر هو: ${arr[p]}.`
+            );
+            return;
+          } else if (k < p) {
+            log(
+              arr,
+              { done: [p] },
+              { i: p },
+              { low, high },
+              `بما أن الهدف K=${k + 1} يقع قبل موقع المحور [${p}]، سنهمل الجهة اليمنى ونبحث في اليسار.`
+            );
+            runQSelect(arr, low, p - 1, k, mode);
+          } else {
+            log(
+              arr,
+              { done: [p] },
+              { i: p },
+              { low, high },
+              `بما أن الهدف K=${k + 1} يقع بعد موقع المحور [${p}]، سنهمل الجهة اليسرى ونبحث في اليمين.`
+            );
+            runQSelect(arr, p + 1, high, k, mode);
+          }
+        }
+      }
+
+      function startExplanation() {
+        steps = [];
+        const temp = [...data];
+        const mode = document.getElementById('pivotMode').value;
+        const type = document.getElementById('algoType').value;
+        const kVal = parseInt(document.getElementById('targetK').value) - 1;
+
+        if (type === 'sort') runQS(temp, 0, temp.length - 1, mode, []);
+        else runQSelect(temp, 0, temp.length - 1, kVal, mode);
+
+        document.getElementById('startBtn').disabled = true;
+        document.getElementById('navPanel').style.display = 'flex';
+        cur = 0;
+        show();
+      }
+
+      function show() {
+        const s = steps[cur];
+        draw(s.arr, s.highlights, s.ptrs, s.range);
+        document.getElementById('statusMsg').innerText =
+          `النطاق النشط: [${s.range.low}] إلى [${s.range.high}]`;
+        document.getElementById('descText').innerHTML = s.msg;
+        document.getElementById('stepCount').innerText = `الخطوة ${cur + 1} من ${steps.length}`;
+        document.getElementById('prevBtn').disabled = cur === 0;
+        document.getElementById('nextBtn').disabled = cur === steps.length - 1;
+      }
+
+      function step(d) {
+        cur += d;
+        show();
+      }
+      init(false);
+    </script>
+  </body>
+</html>
